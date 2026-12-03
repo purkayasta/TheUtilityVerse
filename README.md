@@ -29,6 +29,9 @@ Typed enum conversions. Install the package you need, then get back to your appl
 assemblies. Copy and Enum target .NET Standard 2.0 for compiler-host compatibility;
 individual copy features have consumer-framework requirements documented in the
 [Copy guide](src/UtilityVerse.Copy/README.md).
+Enum requires a compiler host compatible with Roslyn 4.11+ and C# 10+ for generated
+conversions. Enum-qualified list calls require C# 14; older supported compilers
+use the generated class. See the [Enum compatibility guide](src/Enum/UtilityVerse.Enum/README.md#-quick-start).
 
 Shared's support assembly is bundled inside UtilityVerse. You do not install a
 separate Shared package.
@@ -80,6 +83,9 @@ type constraints. Queues keep FIFO order; stacks keep LIFO order.
 ## 🧭 EnumVerse
 
 ### Typed enums. Consistent names.
+
+**EnumVerse 0.1.0** provides enum to string conversion using source generation.
+[Release notes](src/Enum/UtilityVerse.Enum/README.md#release-010).
 
 Use `[EnumVerse]` to generate enum/string conversions, nullable formatting, custom
 names, flags parsing, and member-list methods. You can also place `[EnumVerse]` on one enum-valued DTO

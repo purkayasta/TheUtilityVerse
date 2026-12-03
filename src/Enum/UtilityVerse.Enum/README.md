@@ -5,13 +5,28 @@
 [![UtilityVerse.Enum NuGet version](https://img.shields.io/nuget/v/UtilityVerse.Enum?style=flat-square&logo=nuget&logoColor=white&label=NuGet&color=2563eb)](https://www.nuget.org/packages/UtilityVerse.Enum/)
 [![UtilityVerse.Enum downloads](https://img.shields.io/nuget/dt/UtilityVerse.Enum?style=flat-square&logo=nuget&logoColor=white&label=downloads&color=16a34a)](https://www.nuget.org/packages/UtilityVerse.Enum/#statistics-body-tab)
 
-Generate typed enum/string conversions and member-list methods at compile time.
+Enum to string conversion using source generation, with typed parsing and member lists.
 Mark an enum or an enum-valued property with `[EnumVerse]`, then call `ToStr()`, `ToYourEnum()`, or their
 `Try` variants. Custom names, aliases, and flags use the same generated API.
 
 [Quick start](#-quick-start) · [Conversions](#conversions) · [Flags](#flags) ·
 [Property registration](#-register-an-enum-through-a-dto) · [Member lists](#declared-member-lists) · [Examples](examples.md) ·
 [NuGet](https://www.nuget.org/packages/UtilityVerse.Enum/)
+
+## Release 0.1.0
+
+The initial release includes typed parsing and formatting, nullable formatting,
+custom member strings, flags, and cached read-only member lists. Register source
+or external enums through an enum declaration or one enum-valued property.
+Aliases control the generated class name without changing parsing method names.
+
+Diagnostics `UVE001`–`UVE004` are finalized in the
+[0.1.0 release table](AnalyzerReleases.Shipped.md). This table records the diagnostic
+contract; NuGet publication and indexing are separate release steps.
+
+The runtime attributes target .NET Standard 2.0. The separate generator requires
+a compiler host compatible with Roslyn 4.11+ and emits C# 10+ code. Enum-qualified
+list calls require C# 14; class-qualified calls support C# 10–13.
 
 ## 🚀 Quick start
 
@@ -351,10 +366,11 @@ until the duplicate registrations are removed.
 
 ## Updating earlier examples
 
-The generated class suffix is `EnumVerseExtensions` (plural). Replace `Entries`, `Names`, and
-`Values` property reads with `ToList()`, `ToNamesList()`, and `ToValuesList()` calls.
-These calls return cached read-only lists. Existing `ToStr`, `TryToStr`, and parsing
-syntax is unchanged.
+For examples written against development prototypes, use the generated class suffix
+`EnumVerseExtensions` (plural). Replace `Entries`, `Names`, and `Values` property
+reads with `ToList()`, `ToNamesList()`, and `ToValuesList()` calls. These calls return
+cached read-only lists. `ToStr`, `TryToStr`, and parsing syntax stay the same.
+Version 0.1.0 is the first public release; these are prototype migration notes.
 
 ## Development
 
@@ -362,5 +378,7 @@ Run `dotnet test tests/UtilityVerse.Enum.UnitTest` and
 `dotnet run --project tests/UtilityVerse.Enum.Test`. Run the repository build and
 package checks before committing. Tests compile generated code with checked
 arithmetic and exercise runtime behavior, diagnostics, cached read-only lists and mutation rejection,
-and incremental regeneration. Diagnostic IDs stay in `AnalyzerReleases.Unshipped.md` during development;
-move them into a versioned shipped release table when publishing.
+and incremental regeneration. The 0.1.0 diagnostic contract is recorded in
+[AnalyzerReleases.Shipped.md](AnalyzerReleases.Shipped.md). Add future diagnostic
+changes to [AnalyzerReleases.Unshipped.md](AnalyzerReleases.Unshipped.md) and finalize
+them under the matching package version when preparing a release.

@@ -15,7 +15,9 @@ var failure = UtilityVerseResult<string>.Failure("A value is required.");
 Check `HasError` and `Error`, then read `Result` when successful. Explicit factories
 make string results unambiguous. Existing constructors remain available.
 
-UtilityVerse references this package for its shared contracts.
+UtilityVerse references this source project and bundles its DLL and XML
+documentation inside the core package. Shared is not published separately;
+consumers install UtilityVerse to receive these contracts.
 
 ## Repository examples
 

@@ -170,8 +170,9 @@ Choose checks that exercise the changed contract:
 - Create generated GitHub release notes and attach only the selected package
   archives after successful uploads. Preserve existing releases on retries.
   Upload acceptance precedes NuGet's asynchronous validation and indexing.
-- Before publishing Copy, finalize its diagnostic release tracking as directed
-  by the nested Copy instructions. Do not mark an unrequested future release shipped.
+- Before publishing Copy or Enum, finalize its diagnostic release tracking as
+  directed by the package's nested instructions. Do not mark an unrequested future
+  release shipped.
 
 ## Git, commits, and pull requests
 

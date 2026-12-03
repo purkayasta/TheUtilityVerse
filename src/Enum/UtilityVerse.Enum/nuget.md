@@ -5,9 +5,17 @@
 [![UtilityVerse.Enum NuGet version](https://img.shields.io/nuget/v/UtilityVerse.Enum?style=flat-square&logo=nuget&logoColor=white&label=NuGet&color=2563eb)](https://www.nuget.org/packages/UtilityVerse.Enum/)
 [![UtilityVerse.Enum downloads](https://img.shields.io/nuget/dt/UtilityVerse.Enum?style=flat-square&logo=nuget&logoColor=white&label=downloads&color=16a34a)](https://www.nuget.org/packages/UtilityVerse.Enum/#statistics-body-tab)
 
-Generate typed enum/string conversions and member-list methods at
-compile time. Use custom text, aliases, and flags through concrete extension
+Enum to string conversion using source generation, with typed parsing and member
+lists. Use custom text, aliases, and flags through concrete extension
 methods generated in your enum's namespace.
+
+## Release 0.1.0
+
+The initial release includes nullable formatting, source and external enum
+registration, cached read-only member lists, and diagnostics `UVE001`–`UVE004`.
+The runtime attribute assembly targets .NET Standard 2.0; the separate analyzer
+requires a compiler host compatible with Roslyn 4.11+.
+[Release notes and compatibility](https://github.com/purkayasta/TheUtilityVerse/blob/development/src/Enum/UtilityVerse.Enum/README.md#release-010).
 
 ## 🚀 Get started
 
@@ -224,10 +232,11 @@ returns cached strings. Unnamed flags formatting and flags token parsing can all
 
 ## Updating earlier examples
 
-The generated class suffix is `EnumVerseExtensions` (plural).
-Replace `Entries`, `Names`, and `Values` property access
-with `ToList()`, `ToNamesList()`, and `ToValuesList()`. List calls return cached,
-read-only collections. The conversion method names stay the same.
+For development prototype examples, use the generated class suffix
+`EnumVerseExtensions` (plural). Replace `Entries`, `Names`, and `Values` property
+access with `ToList()`, `ToNamesList()`, and `ToValuesList()`. List calls return
+cached, read-only collections. Conversion method names stay the same. Version
+0.1.0 is the first public release.
 
 ## 📚 Documentation and runnable examples
 

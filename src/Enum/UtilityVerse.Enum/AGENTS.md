@@ -40,7 +40,11 @@ Follow [repository instructions](../../../AGENTS.md). These rules also cover
   at the source registration, and check collisions in the merged compilation namespace.
 - Keep public API, diagnostics, README, examples, and runtime tests aligned. Add
   new IDs to `AnalyzerReleases.Unshipped.md`; never rewrite shipped history.
-  Finalize release tables only for an explicitly requested release.
+  For an explicitly requested release, move unshipped entries under `Release <version>`
+  in `AnalyzerReleases.Shipped.md`, matching the Enum package version, and leave an
+  empty unshipped table for future changes. Build the generator to validate release
+  tracking. The shipped table records the diagnostic contract, not successful NuGet
+  publication. Never finalize an unrequested future release.
 - Run focused generator tests, the sample, the root build workflow, and installed
   package/examples execution on .NET 8 and .NET 11. Compile installed consumers
   against .NET Standard 2.0, .NET Framework 4.6.1, and .NET 6 too; these are

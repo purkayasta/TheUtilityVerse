@@ -1,6 +1,7 @@
 # 📚 EnumVerse examples and API recipes
 
-Complete, independent programs for **UtilityVerse.Enum**. Every `csharp` block
+Complete, independent programs for **UtilityVerse.Enum 0.1.0**, providing enum to
+string conversion using source generation. Every `csharp` block
 can replace `Program.cs` in a console project with the package installed.
 Package verification compiles and runs every block on .NET 8 and .NET 11.
 Each program checks its expected behavior and throws if the contract changes.
@@ -29,7 +30,7 @@ Microsoft support for newer language versions on those targets.
 ```sh
 dotnet new console -n EnumVerseDemo
 cd EnumVerseDemo
-dotnet add package UtilityVerse.Enum
+dotnet add package UtilityVerse.Enum --version 0.1.0
 ```
 
 ## 🗺️ Recipe index
