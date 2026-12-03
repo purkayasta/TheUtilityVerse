@@ -2,11 +2,18 @@
   <Folder Name="/assets/">
     <File Path="assets/utility-verse.png" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Enum/UtilityVerse.Enum.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/UtilityVerse.ASPNET/UtilityVerse.ASPNET.csproj" />
     <Project Path="src/UtilityVerse.Copy/UtilityVerse.Copy.csproj" />
     <Project Path="src/UtilityVerse.Shared/UtilityVerse.Shared.csproj" />
     <Project Path="src/UtilityVerse/UtilityVerse.csproj" />
+  </Folder>
+  <Folder Name="/src/Enum/">
+    <Project Path="src/Enum/UtilityVerse.Enum/UtilityVerse.Enum.csproj" />
+    <Project Path="src/Enum/UtilityVerse.Enum.Generator/UtilityVerse.Enum.Generator.csproj" />
   </Folder>
   <Folder Name="/src/UtilityVerse/">
     <File Path="src/UtilityVerse/breaking-changes.md" />
@@ -15,6 +22,8 @@
     <Project Path="tests/UtilityVerse.Copy.Test/UtilityVerse.Copy.Test.csproj" />
     <Project Path="tests/UtilityVerse.Copy.UnitTest/UtilityVerse.Copy.UnitTest.csproj" />
     <Project Path="tests/UtilityVerse.UnitTest/UtilityVerse.UnitTest.csproj" />
+    <Project Path="tests/UtilityVerse.Enum.UnitTest/UtilityVerse.Enum.UnitTest.csproj" />
+    <Project Path="tests/UtilityVerse.Enum.Test/UtilityVerse.Enum.Test.csproj" />
   </Folder>
   <File Path=".gitattributes" />
   <File Path=".gitignore" />
