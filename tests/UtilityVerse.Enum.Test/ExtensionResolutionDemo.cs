@@ -15,6 +15,16 @@ namespace EnumVerseNamingDemo.BothImported
         {
             var a = Sales.Status.Ready.ToStr();
             var b = Shipping.Status.Ready.ToStr();
+
+            var sales = "Ready".ToSalesStatus();
+            var shipping = "Ready".ToStatus();
+
+            if (sales != Sales.Status.Ready || shipping != Shipping.Status.Ready ||
+                !"Ready".TryToSalesStatus(out var parsedSales) || parsedSales != sales ||
+                !"Ready".TryToStatus(out var parsedShipping) || parsedShipping != shipping)
+            {
+                throw new InvalidOperationException("Same-named enum parsing failed.");
+            }
         }
     }
 }

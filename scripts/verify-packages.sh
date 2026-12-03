@@ -123,7 +123,7 @@ if ("Legacy".ToPackagedLegacyState() != (PackagedLegacyState)(-128) ||
     throw new Exception("Packaged obsolete enum members must remain convertible.");
 }
 
-if ("Friday".ToDayOfWeek() != DayOfWeek.Friday || DayOfWeek.Friday.ToStr() != "Friday")
+if ("Friday".ToPackagedWeekday() != DayOfWeek.Friday || DayOfWeek.Friday.ToStr() != "Friday")
 {
     throw new Exception("Packaged property registration failed.");
 }
@@ -134,7 +134,7 @@ if (calendar.Day.ToStr() is not null || calendar.Day.TryToStr(out var missingDay
     throw new Exception("Packaged nullable metadata formatting failed.");
 }
 
-calendar.Day = "Friday".ToDayOfWeek();
+calendar.Day = "Friday".ToPackagedWeekday();
 if (calendar.Day.ToStr() != "Friday")
 {
     throw new Exception("Packaged nullable metadata parsing failed.");
@@ -404,14 +404,11 @@ for package_name in UtilityVerse UtilityVerse.Shared UtilityVerse.ASPNET Utility
     fi
 
     if [ "$package_name" = "UtilityVerse.Enum" ]; then
-        # Compile all public Enum snippets against the installed package, including the root overview.
+        # Compile all public Enum snippets against the installed package.
         for document in README.md nuget.md; do
             printf '\n' >> "$example_document"
             unzip -p "$package_archive" "$document" >> "$example_document"
         done
-
-        awk '/^## 🧭 EnumVerse$/ { active = 1; next } /^## / { active = 0 } active' \
-            "$root/README.md" >> "$example_document"
     fi
 
     example_count="$(awk -v destination="$scratch" '
@@ -512,7 +509,7 @@ namespace Compatibility
         public static State FirstValue => State.ToValuesList()[0];
 #endif
 
-        public static DayOfWeek ParseWeekday(string text) => text.ToDayOfWeek();
+        public static DayOfWeek ParseWeekday(string text) => text.ToCompatibilityWeekday();
     }
 }
 EOF

@@ -101,7 +101,7 @@ using UtilityVerse.Enum;
 
 var dto = new ScheduleDto
 {
-    Day = "Friday".ToDayOfWeek(),
+    Day = "Friday".ToWeekday(),
     Access = "Read, Write".ToFileAccess()
 };
 
@@ -166,23 +166,30 @@ Fully qualified static calls let you parse without importing those extensions.
 
 `[EnumVerseName("in-progress")]` replaces the member's conversion string.
 `[EnumVerse(Alias = "State")]` changes the generated class to
-`StateEnumVerseExtensions`. Parsing and formatting method names stay the same.
+`StateEnumVerseExtensions`, with `ToState()` / `TryToState()`. Formatting method names stay the same.
 
 ## 🏷️ Alias for same-named enums
 
-`Alias` sets the generated class prefix. `[EnumVerse(Alias = "SalesStatus")]`
+`Alias` sets the generated class and parsing method prefixes.
+`[EnumVerse(Alias = "SalesStatus")]`
 on `Sales.Status` generates `Sales.SalesStatusEnumVerseExtensions`; its methods
-remain `ToStatus()` / `TryToStatus()` and `ToStr()` / `TryToStr()`.
-Omit the alias to use the enum's simple name as the class prefix.
+use `ToSalesStatus()` / `TryToSalesStatus()` and `ToStr()` / `TryToStr()`.
+Omit the alias to use the enum's simple name as the class and parsing method prefix.
 
-When same-named enums are imported together, qualify parsing calls with their
-classes to select the enum. Formatting resolves by the enum receiver type.
+When same-named enums are imported together, use distinct aliases to select the
+enum through its parsing method name. Class-qualified parsing calls also work.
+Formatting resolves by the enum receiver type.
 Distinct aliases resolve class-name collisions within the same namespace.
 Register external enums on one DTO property each.
 
 `Alias` must be a nonempty C# identifier without `@`; it does not change enum types
 or member strings. Use `[EnumVerseName]` to change a member's text instead.
 See the [complete runnable cross-assembly example](https://github.com/purkayasta/TheUtilityVerse/blob/development/src/Enum/UtilityVerse.Enum/examples.md#23-alias-for-same-named-enums-from-different-assemblies).
+
+Existing aliased registrations must update parsing calls to use the alias:
+`ToStatus()` / `TryToStatus()` become `ToSalesStatus()` / `TryToSalesStatus()`
+for `Alias = "SalesStatus"`, including class-qualified calls.
+Unaliased registrations are unchanged.
 
 ## Nullable enums
 
@@ -219,7 +226,7 @@ obsolete-member references into generated code.
 The package separates runtime attributes from the compiler generator. The runtime
 DLL has no Roslyn dependency; the generator DLL is installed only as an analyzer.
 Generated parsing names hidden by existing string methods, such as `ToString()`
-and `ToLower()`, produce `UVE002`; rename the enum to resolve them; a class alias does not change parsing names.
+and `ToLower()`, produce `UVE002`; rename the enum or set an alias that avoids the conflicting parsing name.
 
 Apply `[EnumVerse]` to an enum declaration or an enum-valued property.
 `[EnumVerseName]` applies only to enum members. Applying either to a class,

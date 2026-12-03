@@ -151,8 +151,8 @@ public sealed class EnumGenerator : IIncrementalGenerator
             Reject(symbol, "the enum must be accessible from the consuming assembly");
         }
 
-        var stem = symbol.Name;
         var classStem = GetClassStem(registration);
+        var stem = classStem;
         if (!SyntaxFacts.IsValidIdentifier(classStem) || classStem.StartsWith("@", StringComparison.Ordinal))
         {
             Reject(symbol, "Alias must be a nonempty C# identifier");

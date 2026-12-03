@@ -150,25 +150,25 @@ public sealed class EnumGeneratorTests
     [InlineData("CharArray")]
     public void Parsing_RejectsNamesShadowedByStringInstanceMethods(string name)
     {
-        var (_, _, result) = Generate($"[EnumVerse(Alias = \"SafeClass\")] public enum {name} {{ Ready }}");
+        var (_, _, result) = Generate($"[EnumVerse] public enum {name} {{ Ready }}");
         Assert.Empty(result.GeneratedTrees);
         Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Id == "UVE002");
     }
 
     [Fact]
-    public void Alias_ChangesClassWithoutChangingParsingMethods()
+    public void Alias_ChangesClassAndParsingMethods()
     {
         Execute("""
-            [EnumVerse(Alias = "Lower")]
-            public enum State
+            [EnumVerse(Alias = "WorkflowState")]
+            public enum Lower
             {
                 Ready
             }
             """, """
-            Check("Ready".ToState() == State.Ready);
-            Check("Ready".TryToState(out var state) && state == State.Ready);
-            Check(LowerEnumVerseExtensions.ToState("Ready") == State.Ready);
-            Check(LowerEnumVerseExtensions.ToStr(State.Ready) == "Ready");
+            Check("Ready".ToWorkflowState() == Lower.Ready);
+            Check("Ready".TryToWorkflowState(out var state) && state == Lower.Ready);
+            Check(WorkflowStateEnumVerseExtensions.ToWorkflowState("Ready") == Lower.Ready);
+            Check(WorkflowStateEnumVerseExtensions.ToStr(Lower.Ready) == "Ready");
             """);
     }
 
@@ -259,11 +259,11 @@ public sealed class EnumGeneratorTests
                 DONE = Done
             }
             """, """
-            Check("Ready".ToStatus() == Status.Ready);
-            Check("READY".ToStatus() == Status.READY);
-            Check(!"Ready".TryToStatus(out var value, ignoreCase: true) && value == default);
-            Throws<FormatException>(() => "ready".ToStatus(ignoreCase: true));
-            Check("done".ToStatus(ignoreCase: true) == Status.Done);
+            Check("Ready".ToState() == Status.Ready);
+            Check("READY".ToState() == Status.READY);
+            Check(!"Ready".TryToState(out var value, ignoreCase: true) && value == default);
+            Throws<FormatException>(() => "ready".ToState(ignoreCase: true));
+            Check("done".ToState(ignoreCase: true) == Status.Done);
             Check(Status.DONE.ToStr() == "Done");
             """);
     }
@@ -445,6 +445,24 @@ public sealed class EnumGeneratorTests
     [InlineData("[EnumVerse] public enum E { A } public static class Other { public static bool TryToE(this string value, out E result, bool ignoreCase = false) { result = default; return false; } }", "UVE002")]
     [InlineData("public class A { [EnumVerse] public enum E { A } } public class B { [EnumVerse] public enum E { A } }", "UVE002")]
     [InlineData("[EnumVerse(Alias = \"Same\")] public enum E { A } [EnumVerse(Alias = \"Same\")] public enum F { A }", "UVE002")]
+    [InlineData("[EnumVerse(Alias = \"Lower\")] public enum E { A }", "UVE002")]
+    [InlineData("[EnumVerse(Alias = \"State\")] public enum E { A } public static class Other { public static E ToState(this string value, bool ignoreCase = false) => default; }", "UVE002")]
+    [InlineData("""
+        [EnumVerse(Alias = "State")]
+        public enum E
+        {
+            A
+        }
+
+        public static class Other
+        {
+            public static bool TryToState(this string value, out E result, bool ignoreCase = false)
+            {
+                result = default;
+                return false;
+            }
+        }
+        """, "UVE002")]
     public void InvalidModels_ReportDiagnosticAndSkipSource(string source, string id)
     {
         var (_, _, result) = Generate(source);
@@ -511,8 +529,8 @@ public sealed class EnumGeneratorTests
                 ParseOptions, cancellationToken: TestContext.Current.CancellationToken));
         driver = driver.RunGenerators(configured, TestContext.Current.CancellationToken);
         Assert.Contains("class StateEnumVerseExtensions", driver.GetRunResult().GeneratedTrees.Single().ToString());
-        Assert.Contains("ToE(", driver.GetRunResult().GeneratedTrees.Single().ToString());
-        Assert.DoesNotContain("ToState(", driver.GetRunResult().GeneratedTrees.Single().ToString());
+        Assert.Contains("ToState(", driver.GetRunResult().GeneratedTrees.Single().ToString());
+        Assert.DoesNotContain("ToE(", driver.GetRunResult().GeneratedTrees.Single().ToString());
 
         var conflicting = configured.AddSyntaxTrees(CSharpSyntaxTree.ParseText("public class StateEnumVerseExtensions { }",
             ParseOptions, cancellationToken: TestContext.Current.CancellationToken));
@@ -593,8 +611,8 @@ public sealed class EnumGeneratorTests
                 }
             }
             """, """
-            Check(First.FirstEEnumVerseExtensions.ToE("A") == First.E.A);
-            Check(Second.SecondEEnumVerseExtensions.ToE("A") == Second.E.A);
+            Check(First.FirstEEnumVerseExtensions.ToFirstE("A") == First.E.A);
+            Check(Second.SecondEEnumVerseExtensions.ToSecondE("A") == Second.E.A);
             """);
 
         var (_, _, result) = Generate("[EnumVerse] public enum E { A } public class EEnumVerseExtensions<T> { }");
@@ -628,9 +646,9 @@ public sealed class EnumGeneratorTests
             {
             }
             """, """
-            Check(SalesStatusEnumVerseExtensions.ToStatus("Ready") == Sales.Status.Ready);
-            Check(ShippingStatusEnumVerseExtensions.ToStatus("Sent") == Shipping.Status.Sent);
-            Check(ShippingStatusEnumVerseExtensions.TryToStatus("Sent", out var status));
+            Check(SalesStatusEnumVerseExtensions.ToSalesStatus("Ready") == Sales.Status.Ready);
+            Check(ShippingStatusEnumVerseExtensions.ToShippingStatus("Sent") == Shipping.Status.Sent);
+            Check(ShippingStatusEnumVerseExtensions.TryToShippingStatus("Sent", out var status));
             Check(status == Shipping.Status.Sent);
             Check(Sales.Status.Ready.ToStr() == "Ready");
             Check(Shipping.Status.Sent.ToStr() == "Sent");
@@ -724,7 +742,7 @@ public sealed class EnumGeneratorTests
                 public {{propertyType}} Status { get; set; }
             }
             """, """
-            var dto = new OrderDto { Status = "in-progress".ToState() };
+            var dto = new OrderDto { Status = "in-progress".ToOrderState() };
             Check(dto.Status == State.Active);
             Check(dto.Status.ToStr() == "in-progress");
             Check(OrderStateEnumVerseExtensions.ToList().Count == 2);
@@ -915,7 +933,7 @@ public sealed class EnumGeneratorTests
                 public Vendor.Access Permissions { get; set; }
             }
             """, """
-            Check(Vendor.OrderStateEnumVerseExtensions.ToState("Legacy") == Vendor.State.Active);
+            Check(Vendor.OrderStateEnumVerseExtensions.ToOrderState("Legacy") == Vendor.State.Active);
             Check(Vendor.OrderStateEnumVerseExtensions.ToStr(Vendor.State.Legacy) == "in-progress");
             Check(Vendor.OrderStateEnumVerseExtensions.ToList().Count == 3);
             var permissions = Vendor.Access.Read | Vendor.Access.High;
@@ -930,6 +948,9 @@ public sealed class EnumGeneratorTests
     public void PropertyRegistration_AliasDistinguishesSameNamedEnumsFromDifferentAssemblies()
     {
         Execute("""
+            using System.Threading;
+            using System.Diagnostics;
+
             public class ThreadSnapshot
             {
                 [EnumVerse(Alias = "ManagedThreadState")]
@@ -940,8 +961,10 @@ public sealed class EnumGeneratorTests
             }
             """, """
             Check(typeof(System.Threading.ThreadState).Assembly != typeof(System.Diagnostics.ThreadState).Assembly);
-            Check(System.Threading.ManagedThreadStateEnumVerseExtensions.ToThreadState("Running") == System.Threading.ThreadState.Running);
-            Check(System.Diagnostics.ProcessThreadStateEnumVerseExtensions.ToThreadState("Wait") == System.Diagnostics.ThreadState.Wait);
+            Check("Running".ToManagedThreadState() == System.Threading.ThreadState.Running);
+            Check("Running".TryToManagedThreadState(out var managed) && managed == System.Threading.ThreadState.Running);
+            Check("Wait".ToProcessThreadState() == System.Diagnostics.ThreadState.Wait);
+            Check("Wait".TryToProcessThreadState(out var process) && process == System.Diagnostics.ThreadState.Wait);
             Check(System.Threading.ManagedThreadStateEnumVerseExtensions.ToStr(System.Threading.ThreadState.Running) == "Running");
             Check(System.Diagnostics.ProcessThreadStateEnumVerseExtensions.ToStr(System.Diagnostics.ThreadState.Wait) == "Wait");
             """);

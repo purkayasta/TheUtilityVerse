@@ -66,12 +66,12 @@ dotnet add package UtilityVerse.Enum --version 0.1.0
 | :--- | :--- |
 | Opt in | Import `UtilityVerse.Enum`; annotate an enum declaration or one enum-valued property with `[EnumVerse]`. No `partial` declaration is needed. |
 | Format | Call `value.ToStr()` or `value.TryToStr(out var text)`. Nullable receivers are supported; null formats as null, and Try formatting returns false with an empty string. |
-| Parse | Call `text.To{Stem}()` or `text.TryTo{Stem}(out var value)`. The stem is always the enum’s simple name. |
+| Parse | Call `text.To{Stem}()` or `text.TryTo{Stem}(out var value)`. The stem is `Alias` when configured, otherwise the enum’s simple name. |
 | Change wire text | Add `[EnumVerseName("text")]` to a member. Use configured text when parsing. |
-| Change the generated class name | Set `[EnumVerse(Alias = "Stem")]` to generate `StemEnumVerseExtensions`. Use a nonempty C# identifier without `@`. |
+| Change the generated class and parsing names | Set `[EnumVerse(Alias = "Stem")]` to generate `StemEnumVerseExtensions`, `ToStem()`, and `TryToStem()`. Use a nonempty C# identifier without `@`. |
 | Register an external enum | Annotate one property of that enum type with `[EnumVerse]`; import the enum’s namespace. Extensions are generated in the consuming assembly. |
 | Avoid duplicates | Register each underlying enum type exactly once per assembly. Nullable and non-nullable properties count as the same enum. |
-| Read declarations | Use `{EnumName}.ToList()`, `.ToValuesList()`, or `.ToNamesList()` with C# 14+. Older compilers call these on `{EnumName}EnumVerseExtensions`. Lists include aliases. |
+| Read declarations | Use `{EnumName}.ToList()`, `.ToValuesList()`, or `.ToNamesList()` with C# 14+. Older compilers call these on `{AliasOrEnumName}EnumVerseExtensions`. Lists include aliases. |
 | Read lists | Each list call returns a cached `IReadOnlyList<T>`; adding, removing, or replacing items is not supported. |
 | Handle user input | Check the Try method’s Boolean result before using its out value. |
 | Use flags | Add `[Flags]`; declare a zero member and individual bits when those values must format. |
@@ -304,15 +304,15 @@ public enum State
 
 ## 7. Custom parsing names
 
-`Alias` changes only the generated class prefix. Parsing uses the enum’s simple
-name; formatting stays `ToStr`.
+`Alias` controls both the generated class prefix and parsing names. Without an
+alias, both use the enum’s simple name; formatting stays `ToStr`.
 
 ```csharp
 using System;
 using UtilityVerse.Enum;
 
-var state = "Ready".ToStatus();
-if (state != Status.Ready || !"DONE".TryToStatus(out var done, true) ||
+var state = "Ready".ToWorkflowState();
+if (state != Status.Ready || !"DONE".TryToWorkflowState(out var done, true) ||
     done != Status.Done || WorkflowStateEnumVerseExtensions.ToStr(state) != "Ready")
 {
     throw new Exception("Custom class alias failed.");
@@ -560,16 +560,16 @@ public enum Token
 ## 13. Namespaces, nested enums, and repeated simple names
 
 Accessible nested enums get namespace-level extension classes. For enums with
-the same simple name in different namespaces, qualify parsing calls with the
-generated classes.
+the same simple name, use distinct aliases to give their parsing extensions
+distinct names. Class-qualified calls also work, as shown below.
 An internal containing type makes its enum’s generated class internal.
 
 ```csharp
 using System;
 using UtilityVerse.Enum;
 
-if (Sales.SalesStatusEnumVerseExtensions.ToStatus("Open") != Sales.Order.Status.Open ||
-    Shipping.ShippingStatusEnumVerseExtensions.ToStatus("Sent") != Shipping.Status.Sent)
+if (Sales.SalesStatusEnumVerseExtensions.ToSalesStatus("Open") != Sales.Order.Status.Open ||
+    Shipping.ShippingStatusEnumVerseExtensions.ToShippingStatus("Sent") != Shipping.Status.Sent)
 {
     throw new Exception("Namespace or nested enum conversion failed.");
 }
@@ -711,7 +711,7 @@ public enum @event
 ## 16. Register through a DTO property
 
 Annotate one property instead of the enum declaration. The enum itself needs no
-`[EnumVerse]` attribute. Configure the generated class name on the registering property;
+`[EnumVerse]` attribute. Configure the generated class and parsing names on the registering property;
 other DTO properties of the same type share the generated conversions. Registering
 the enum a second time produces `UVE004`, even with identical configuration.
 
@@ -719,7 +719,7 @@ the enum a second time produces `UVE004`, even with identical configuration.
 using System;
 using UtilityVerse.Enum;
 
-var first = new OrderDto { Status = "in-progress".ToState() };
+var first = new OrderDto { Status = "in-progress".ToOrderState() };
 var second = new SummaryDto { Status = first.Status };
 if (second.Status.ToStr() != "in-progress" ||
     State.ToList().Count != 2)
@@ -762,7 +762,7 @@ using UtilityVerse.Enum;
 
 var dto = new ScheduleDto
 {
-    Day = "Friday".ToDayOfWeek(),
+    Day = "Friday".ToWeekday(),
     Access = "Read, Write".ToFileAccess()
 };
 
@@ -949,7 +949,7 @@ registration attribute. The same one-registration-per-enum rule applies.
 using System;
 using UtilityVerse.Enum;
 
-var order = new OrderDto("in-progress".ToState());
+var order = new OrderDto("in-progress".ToOrderState());
 if (order.Status != State.Active || order.Status.ToStr() != "in-progress" ||
     State.ToList()[0].Name != "in-progress" || State.ToValuesList().Count != 2)
 {
@@ -979,7 +979,7 @@ and positional record properties use the same registration rules.
 Parsing keeps its existing non-nullable return/out types. A parsed value can be
 assigned to a nullable variable. To represent absent or invalid optional input as
 null, check the Try result explicitly. A null string is still a failed parse;
-`ToState()` still throws for null. Lists stay read-only and contain declared
+`ToOrderState()` still throws for null. Lists stay read-only and contain declared
 members only; use the underlying enum type's list methods, with no added null item.
 
 ```csharp
@@ -992,7 +992,7 @@ if (order.Status.ToStr() is not null || order.Status.TryToStr(out var text) || t
     throw new Exception("Missing enum formatting failed.");
 }
 
-order.Status = "in-progress".ToState();
+order.Status = "in-progress".ToOrderState();
 if (order.Status != State.Active || order.Status.ToStr() != "in-progress" ||
     !order.Status.TryToStr(out text) || text != "in-progress")
 {
@@ -1000,7 +1000,7 @@ if (order.Status != State.Active || order.Status.ToStr() != "in-progress" ||
 }
 
 string? input = null;
-State? selected = input.TryToState(out var parsed) ? parsed : null;
+State? selected = input.TryToOrderState(out var parsed) ? parsed : null;
 if (selected is not null || parsed != default(State))
 {
     throw new Exception("Optional input must use the Try result.");
@@ -1055,8 +1055,8 @@ working without ambiguity.
 ## 23. Alias for same-named enums from different assemblies
 
 Two referenced packages can expose enums with the same simple name. `Alias`
-changes generated class names; parsing methods retain the enum's simple name.
-When importing both namespaces, use class-qualified parsing calls to select the enum.
+changes both generated class names and parsing method names.
+Distinct aliases let string parsing extensions coexist when both namespaces are imported.
 
 This complete example registers two real .NET types named `ThreadState`, supplied
 by different assemblies. Formatting resolves by receiver type and preserves the
@@ -1070,15 +1070,15 @@ using UtilityVerse.Enum;
 
 var snapshot = new ThreadSnapshot
 {
-    Managed = System.Threading.ManagedThreadStateEnumVerseExtensions.ToThreadState("Running"),
-    Process = System.Diagnostics.ProcessThreadStateEnumVerseExtensions.ToThreadState("Wait")
+    Managed = "Running".ToManagedThreadState(),
+    Process = "Wait".ToProcessThreadState()
 };
 
 if (snapshot.Managed != System.Threading.ThreadState.Running ||
     snapshot.Process != System.Diagnostics.ThreadState.Wait ||
     snapshot.Managed.ToStr() != "Running" || snapshot.Process.ToStr() != "Wait" ||
-    !System.Threading.ManagedThreadStateEnumVerseExtensions.TryToThreadState("Running", out var managed) || managed != snapshot.Managed ||
-    !System.Diagnostics.ProcessThreadStateEnumVerseExtensions.TryToThreadState("Wait", out var process) || process != snapshot.Process)
+    !"Running".TryToManagedThreadState(out var managed) || managed != snapshot.Managed ||
+    !"Wait".TryToProcessThreadState(out var process) || process != snapshot.Process)
 {
     throw new Exception("Same-named external enum conversions failed.");
 }
@@ -1101,8 +1101,9 @@ public class ThreadSnapshot
 ```
 
 Omit `Alias` for enums with distinct names. Aliases must be nonempty C# identifiers
-without `@`; they do not rename enum types, parsing methods, or member strings.
-Distinct aliases can resolve class-name collisions in the same namespace.
+without `@`; they do not rename enum types, formatting methods, or member strings.
+Distinct aliases resolve generated class-name collisions in the same namespace
+and string parsing ambiguity when both enum namespaces are imported.
 
 ## 🩺 Compile-time diagnostics and fixes
 
@@ -1119,8 +1120,9 @@ programs to the runnable examples above.
 | `UVE001` | Same conversion string on different values | Give distinct values distinct text; equal-valued aliases may share text. |
 | `UVE001` | Flags text is empty, contains a comma, or has surrounding whitespace | Use nonempty token text with no comma or surrounding whitespace. |
 | `UVE002` | Existing `{EnumName}EnumVerseExtensions` class | Rename the existing declaration or set a distinct class `Alias`. |
-| `UVE002` | Repeated enum simple names in one namespace | Set distinct class `Alias` values. |
-| `UVE002` | Source extension signatures overlap generated conversion methods | Rename the conflicting source method or enum. A class alias does not rename parsing methods. |
+| `UVE002` | Repeated enum simple names in one namespace | Set distinct `Alias` values for both class and parsing names. |
+| `UVE002` | Parsing name hidden by a string instance method, such as `ToLower()` | Rename the enum or choose an alias that avoids the conflicting parsing name. |
+| `UVE002` | Source extension signatures overlap generated conversion methods | Rename the conflicting source method or enum, or choose an alias that avoids a parsing-name conflict. |
 | `UVE003` | `[EnumVerseName]` on a class or struct field, including an enum-valued field | Move the attribute to the enum member declaration. |
 | `CS0592` | `[EnumVerse]` on a class or field; `[EnumVerseName]` on a class, enum declaration, or property | Apply `[EnumVerse]` to an enum or an enum-valued property; apply `[EnumVerseName]` to enum members. |
 | `UVE004` | More than one `[EnumVerse]` registration for the same enum type | Keep the attribute on its enum declaration or one property per assembly. |

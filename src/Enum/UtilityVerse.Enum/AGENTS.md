@@ -32,9 +32,10 @@ Follow [repository instructions](../../../AGENTS.md). These rules also cover
 - Discover `[EnumVerse]` on enum declarations and nullable or non-nullable enum-valued
   properties, including enum types from referenced assemblies. Register each enum
   type once per consuming assembly; duplicate source registrations report UVE004
-  and skip that enum. `Alias` on the registration controls the generated class prefix;
-  omit it to use the enum's simple name. Parsing methods always use `To{EnumName}`
-  and `TryTo{EnumName}`. Allow repeated parsing names across registrations; callers
+  and skip that enum. `Alias` on the registration controls both the generated class
+  and parsing method prefixes;
+  omit it to use the enum's simple name. Parsing methods use `To{AliasOrEnumName}`
+  and `TryTo{AliasOrEnumName}`. Allow repeated parsing names across registrations; callers
   can qualify parsing calls with the generated class. Keep
   `[EnumVerseName]` restricted to enum members. Report metadata validation failures
   at the source registration, and check collisions in the merged compilation namespace.
@@ -51,7 +52,7 @@ Follow [repository instructions](../../../AGENTS.md). These rules also cover
   compatibility checks, not claims of execution on those older runtimes. Test incremental source reuse after
   unrelated edits and regeneration after member/configuration/collision changes.
   Package verification runs every C# block in Enum's `examples.md`, `README.md`,
-  `nuget.md`, and its root README section with C# 14. It also compile-checks the
+  and `nuget.md` with C# 14. It also compile-checks the
   class-qualified fallback with C# 12. Keep each documented C# block a complete,
   independent program and state compiler requirements separately from runtimes.
 - Do not claim performance improvements without throughput/allocation measurements

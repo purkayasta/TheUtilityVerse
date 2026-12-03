@@ -20,7 +20,7 @@ if (access.ToStr() != "Read, Execute" || "Read, Execute".ToAccess() != access)
     throw new Exception("Flags conversion failed.");
 }
 
-var schedule = new ScheduleDto { Day = "Friday".ToDayOfWeek() };
+var schedule = new ScheduleDto { Day = "Friday".ToWeekday() };
 if (schedule.Day != DayOfWeek.Friday || schedule.Day.ToStr() != "Friday")
 {
     throw new Exception("Property enum registration failed.");

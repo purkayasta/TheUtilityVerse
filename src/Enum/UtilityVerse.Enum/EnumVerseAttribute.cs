@@ -11,10 +11,10 @@ namespace UtilityVerse.Enum;
 [AttributeUsage(AttributeTargets.Enum | AttributeTargets.Property, Inherited = false)]
 public sealed class EnumVerseAttribute : Attribute
 {
-    /// <summary>Gets or sets the generated class name prefix. Defaults to the enum's simple name.</summary>
+    /// <summary>Gets or sets the generated class and parsing method name prefix. Defaults to the enum's simple name.</summary>
     /// <remarks>
     /// For example, Alias = "SalesStatus" generates SalesStatusEnumVerseExtensions.
-    /// Parsing methods still use the enum's simple name, such as ToStatus and TryToStatus.
+    /// Parsing methods use the same alias, such as ToSalesStatus and TryToSalesStatus.
     /// The alias does not change the enum type, member strings, or formatting methods.
     /// </remarks>
     public string? Alias { get; set; }

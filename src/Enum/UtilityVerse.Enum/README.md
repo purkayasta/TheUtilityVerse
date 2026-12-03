@@ -18,7 +18,7 @@ Mark an enum or an enum-valued property with `[EnumVerse]`, then call `ToStr()`,
 The initial release includes typed parsing and formatting, nullable formatting,
 custom member strings, flags, and cached read-only member lists. Register source
 or external enums through an enum declaration or one enum-valued property.
-Aliases control the generated class name without changing parsing method names.
+Aliases control both the generated class name and parsing method names.
 
 Diagnostics `UVE001`–`UVE004` are finalized in the
 [0.1.0 release table](AnalyzerReleases.Shipped.md). This table records the diagnostic
@@ -132,7 +132,7 @@ using UtilityVerse.Enum;
 
 var dto = new ScheduleDto
 {
-    Day = "Friday".ToDayOfWeek(),
+    Day = "Friday".ToWeekday(),
     Access = "Read, Write".ToFileAccess()
 };
 
@@ -161,7 +161,8 @@ no attribute and can use the same conversions. Multiple registrations produce
 `UVE004` and skip generation for that enum, even if their `Alias` values
 match. Registration in a referenced assembly is not a registration in your source.
 
-`Alias` on the property controls the generated class name. Existing member names,
+`Alias` on the property controls the generated class and parsing method names.
+Existing member names,
 aliases, `[Flags]`, underlying integer types, and any `[EnumVerseName]` metadata
 are read from the enum. A property cannot override individual member strings.
 Nullable enum properties are supported. Collections and non-enum property types produce `UVE001`.
@@ -190,8 +191,8 @@ method can also be called through the generated static class:
 | `text.TryToOrderStatus(out var status, ignoreCase: false)` | False and `default(OrderStatus)` for null, invalid, or ambiguous text. |
 
 `ignoreCase` is optional and defaults to `false`. Matching uses ordinal string
-comparison. `[EnumVerse(Alias = "State")]` names the generated class
-`StateEnumVerseExtensions`; parsing and formatting method names stay the same.
+comparison. `[EnumVerse(Alias = "State")]` generates `StateEnumVerseExtensions`
+with `ToState()` and `TryToState()`; formatting method names stay the same.
 
 String extensions are available on every `string` where their namespace is
 imported. IntelliSense uses the receiver type, not the string's contents.
@@ -215,27 +216,36 @@ when it exactly matches one of their configured spellings.
 
 ## 🏷️ Alias: distinguish enums with the same name
 
-`Alias` sets the prefix of the generated class name. Without it, `Status` generates
-`StatusEnumVerseExtensions`. With `[EnumVerse(Alias = "SalesStatus")]`, it generates
-`SalesStatusEnumVerseExtensions` in the enum's namespace.
+`Alias` supplies the name used by the generated class and parsing methods.
+Without it, `Status` generates `StatusEnumVerseExtensions`, `ToStatus()`, and
+`TryToStatus()`. With `[EnumVerse(Alias = "SalesStatus")]`, it generates
+`SalesStatusEnumVerseExtensions`, `ToSalesStatus()`, and `TryToSalesStatus()`
+in the enum's namespace.
 
 | Registration | Generated class | Parsing methods |
 | --- | --- | --- |
-| `[EnumVerse(Alias = "SalesStatus")]` on `Sales.Status` | `Sales.SalesStatusEnumVerseExtensions` | `ToStatus()` / `TryToStatus()` |
-| `[EnumVerse(Alias = "ShippingStatus")]` on `Shipping.Status` | `Shipping.ShippingStatusEnumVerseExtensions` | `ToStatus()` / `TryToStatus()` |
+| `[EnumVerse(Alias = "SalesStatus")]` on `Sales.Status` | `Sales.SalesStatusEnumVerseExtensions` | `ToSalesStatus()` / `TryToSalesStatus()` |
+| `[EnumVerse(Alias = "ShippingStatus")]` on `Shipping.Status` | `Shipping.ShippingStatusEnumVerseExtensions` | `ToShippingStatus()` / `TryToShippingStatus()` |
 
-Parsing names always use the enum's simple name. When both namespaces are imported,
-use a class-qualified parsing call such as
-`Sales.SalesStatusEnumVerseExtensions.ToStatus("Ready")` to select the enum.
+When both namespaces are imported, use `"Ready".ToSalesStatus()` or
+`"Ready".ToShippingStatus()` to select the enum. Class-qualified calls such as
+`Sales.SalesStatusEnumVerseExtensions.ToSalesStatus("Ready")` also work.
+Use distinct aliases for parsing extensions imported together. A different
+assembly or return type alone does not disambiguate a string extension call.
 `ToStr()` resolves by its enum receiver type. Namespace aliases alone do not import
 extension methods; add an ordinary `using` directive or call the generated class directly.
 
 The alias must be a nonempty C# identifier without `@`. It does not change the enum
-type, parsing or formatting method names, member strings, or list methods.
+type, formatting method names, member strings, or list methods.
 Distinct aliases resolve generated-class collisions within a namespace, including
 nested enums with the same simple name. External enums can be registered on one
 DTO property each: see the
 [runnable example with same-named enums from different assemblies](examples.md#23-alias-for-same-named-enums-from-different-assemblies).
+
+Existing aliased registrations must migrate parsing calls: for example,
+`[EnumVerse(Alias = "SalesStatus")]` now uses `ToSalesStatus()` /
+`TryToSalesStatus()` instead of `ToStatus()` / `TryToStatus()`, including
+class-qualified calls. Registrations without an alias keep their existing names.
 
 ## Nullable enums
 
@@ -349,7 +359,7 @@ declaration or another opted-in enum. Rename the conflicting declaration, enum,
 or class alias. The affected enum receives no generated source.
 Parsing names such as `ToString()` or `ToLower()` also conflict with public string
 instance methods: those methods would be called instead of the generated parser.
-Rename the enum; a class alias does not change parsing names.
+Rename the enum or set an alias that avoids the conflicting parsing name.
 
 ### UVE003
 

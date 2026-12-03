@@ -112,6 +112,9 @@ safe to remove.
 ## Markdown
 
 Use plain Markdown; do not add HTML tags to Markdown documents.
+Keep the root README a concise project summary linking to each package guide.
+Put package changes, installation details, compatibility, and code examples in
+the relevant package documentation.
 
 ## Mandatory Readability and Performance Rules
 
