@@ -1,6 +1,6 @@
 # UtilityVerse.Copy
 
-<img src="Assets/copy.png" alt="UtilityVerse.Copy icon" width="64" height="64">
+![UtilityVerse.Copy icon](Assets/copy.png)
 
 [![UtilityVerse.Copy NuGet version](https://img.shields.io/nuget/v/UtilityVerse.Copy?style=flat-square&logo=nuget&logoColor=white&label=NuGet&color=2563eb)](https://www.nuget.org/packages/UtilityVerse.Copy/) [![UtilityVerse.Copy total downloads](https://img.shields.io/nuget/dt/UtilityVerse.Copy?style=flat-square&logo=nuget&logoColor=white&label=downloads&color=16a34a)](https://www.nuget.org/packages/UtilityVerse.Copy/#statistics-body-tab)
 

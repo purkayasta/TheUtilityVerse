@@ -1,6 +1,6 @@
 # UtilityVerse
 
-<img src="https://raw.githubusercontent.com/purkayasta/TheUtilityVerse/development/assets/utility-verse.png" alt="UtilityVerse icon" width="64" height="64">
+![UtilityVerse icon](https://raw.githubusercontent.com/purkayasta/TheUtilityVerse/development/assets/utility-verse.png)
 
 [![UtilityVerse NuGet version](https://img.shields.io/nuget/v/UtilityVerse?style=flat-square&logo=nuget&logoColor=white&label=NuGet&color=2563eb)](https://www.nuget.org/packages/UtilityVerse/) [![UtilityVerse total downloads](https://img.shields.io/nuget/dt/UtilityVerse?style=flat-square&logo=nuget&logoColor=white&label=downloads&color=16a34a)](https://www.nuget.org/packages/UtilityVerse/#statistics-body-tab)
 
@@ -26,7 +26,8 @@ explicitly with `Success(value)` or `Failure(error)`.
 
 The package supports .NET Standard 2.1 and includes framework-specific builds
 for modern .NET. NuGet selects a compatible assembly automatically.
-The core package references UtilityVerse.Shared for its result and exception types.
+The core package bundles the UtilityVerse.Shared assembly for its result and
+exception types. No separate Shared package is required.
 
 ## Methods
 
@@ -53,6 +54,7 @@ The core package references UtilityVerse.Shared for its result and exception typ
 
 UtilityVerse.ASPNET provides HTTP helpers. UtilityVerse.Copy generates deep and
 shallow copies with configurable depth limits and execution-stack safeguards.
+UtilityVerse.Enum provides enum to string conversion using source generation.
 See the repository for their guides and migration notes.
 [The UtilityVerse](https://github.com/purkayasta/TheUtilityVerse)
 

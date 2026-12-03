@@ -50,7 +50,7 @@ jobs:
           tag=nuget
           title=""
 
-          for package_id in UtilityVerse UtilityVerse.Copy UtilityVerse.ASPNET; do
+          for package_id in UtilityVerse UtilityVerse.Copy UtilityVerse.ASPNET UtilityVerse.Enum; do
             files=(artifacts/packages/"$package_id".[0-9]*.nupkg)
             if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
               echo "Expected exactly one verified package for $package_id." >&2

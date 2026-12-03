@@ -8,6 +8,45 @@ trap 'rm -rf "$scratch"' EXIT
 
 dotnet pack "$root/UtilityVerse.slnx" --no-restore -c Release -o "$packages"
 
+# Verify the Enum gallery readme and artwork from the archive that will be published.
+enum_package="$packages/UtilityVerse.Enum.0.1.0.nupkg"
+enum_contents="$(unzip -Z1 "$enum_package")"
+for asset in lib/netstandard2.0/UtilityVerse.Enum.dll analyzers/dotnet/cs/UtilityVerse.Enum.Generator.dll; do
+    if ! printf '%s\n' "$enum_contents" | grep -Fx "$asset" > /dev/null; then
+        echo "Missing Enum assembly: $asset"
+        exit 1
+    fi
+done
+
+if printf '%s\n' "$enum_contents" | grep -E '^(lib/[^/]+/UtilityVerse.Enum.Generator.dll|analyzers/dotnet/cs/UtilityVerse.Enum.dll)$' > /dev/null; then
+    echo "Enum runtime and generator assemblies must remain separate."
+    exit 1
+fi
+
+unzip -p "$enum_package" UtilityVerse.Enum.nuspec > "$scratch/enum.nuspec"
+if grep -E 'dependency id="(Microsoft.CodeAnalysis[^\"]*|UtilityVerse.Enum.Generator)"' "$scratch/enum.nuspec" > /dev/null; then
+    echo "Enum must not expose compiler or generator dependencies to runtime consumers."
+    exit 1
+fi
+for metadata in '<icon>enum.png</icon>' '<readme>nuget.md</readme>'; do
+    if ! grep -F "$metadata" "$scratch/enum.nuspec" > /dev/null; then
+        echo "Missing Enum package metadata: $metadata"
+        exit 1
+    fi
+done
+
+for asset in enum.png nuget.md README.md examples.md LICENSE.txt; do
+    source="$root/src/Enum/UtilityVerse.Enum/$asset"
+    if [ "$asset" = enum.png ]; then
+        source="$root/src/Enum/UtilityVerse.Enum/Assets/enum.png"
+    elif [ "$asset" = LICENSE.txt ]; then
+        source="$root/LICENSE.txt"
+    fi
+
+    unzip -p "$enum_package" "$asset" > "$scratch/enum-$asset"
+    cmp "$source" "$scratch/enum-$asset"
+done
+
 core_package="$packages/UtilityVerse.0.7.0.nupkg"
 if unzip -p "$core_package" UtilityVerse.nuspec | grep 'dependency id="UtilityVerse.Shared"' > /dev/null; then
     echo "UtilityVerse must bundle Shared instead of requiring a separate package."
@@ -48,13 +87,16 @@ cat > "$scratch/Consumer.csproj" <<'EOF'
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net8.0;net11.0</TargetFrameworks>
+    <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="enum-compatibility/**/*.cs" />
     <PackageReference Include="UtilityVerse" Version="0.7.0" />
     <PackageReference Include="UtilityVerse.Copy" Version="0.6.0" />
+    <PackageReference Include="UtilityVerse.Enum" Version="0.1.0" />
     <PackageReference Include="UtilityVerse.ASPNET" Version="0.6.0" />
   </ItemGroup>
 </Project>
@@ -64,6 +106,74 @@ cat > "$scratch/Program.cs" <<'EOF'
 using UtilityVerse;
 using UtilityVerse.Copy;
 using UtilityVerse.Extensions;
+using UtilityVerse.Enum;
+
+var enumRuntime = typeof(EnumVerseAttribute).Assembly;
+if (enumRuntime.GetTypes().Any(type => type.Name == "EnumGenerator") ||
+    enumRuntime.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)) ||
+    Directory.GetFiles(AppContext.BaseDirectory, "UtilityVerse.Enum.Generator.dll").Length != 0)
+{
+    throw new Exception("Enum runtime assembly must load independently of its compiler generator.");
+}
+
+if ("Legacy".ToPackagedLegacyState() != (PackagedLegacyState)(-128) ||
+    ((PackagedLegacyState)(-128)).ToStr() != "Legacy" ||
+    PackagedLegacyState.ToNamesList()[1] != "Legacy")
+{
+    throw new Exception("Packaged obsolete enum members must remain convertible.");
+}
+
+if ("Friday".ToPackagedWeekday() != DayOfWeek.Friday || DayOfWeek.Friday.ToStr() != "Friday")
+{
+    throw new Exception("Packaged property registration failed.");
+}
+
+var calendar = new CalendarDto();
+if (calendar.Day.ToStr() is not null || calendar.Day.TryToStr(out var missingDay) || missingDay != string.Empty)
+{
+    throw new Exception("Packaged nullable metadata formatting failed.");
+}
+
+calendar.Day = "Friday".ToPackagedWeekday();
+if (calendar.Day.ToStr() != "Friday")
+{
+    throw new Exception("Packaged nullable metadata parsing failed.");
+}
+
+if ("in-progress".ToPackagedStatus() != PackagedStatus.Active ||
+    PackagedStatus.Active.ToStr() != "in-progress" ||
+    (PackagedAccess.Read | PackagedAccess.Execute).ToStr() != "Read, Execute" ||
+    "Read, Execute".ToPackagedAccess() != (PackagedAccess.Read | PackagedAccess.Execute) ||
+    PackagedStatusEnumVerseExtensions.ToList().Count != 2)
+{
+    throw new Exception("Packaged enum conversions failed.");
+}
+
+var entries = PackagedStatus.ToList();
+var names = PackagedStatus.ToNamesList();
+var values = PackagedStatus.ToValuesList();
+if (entries[1].Value != PackagedStatus.Active || names[1] != "in-progress" ||
+    values[1] != PackagedStatus.Active)
+{
+    throw new Exception("Packaged static enum extensions failed.");
+}
+
+if (!ReferenceEquals(entries, PackagedStatus.ToList()) ||
+    !ReferenceEquals(names, PackagedStatus.ToNamesList()) ||
+    !ReferenceEquals(values, PackagedStatus.ToValuesList()))
+{
+    throw new Exception("Packaged lists must be cached.");
+}
+
+try
+{
+    ((IList<PackagedStatusEnumVerseExtensions.Entry>)entries).Clear();
+    throw new Exception("Packaged lists must reject mutation.");
+}
+catch (NotSupportedException)
+{
+    // The installed collection must enforce read-only access, including through IList<T>.
+}
 
 var node = new Node { Id = 7 };
 node.Next = node;
@@ -228,6 +338,36 @@ public partial class StoredGenericDerived<T> : StoredGenericBase<T>
 }
 #endif
 
+public class CalendarDto
+{
+    [EnumVerse(Alias = "PackagedWeekday")]
+    public DayOfWeek? Day { get; set; }
+}
+
+[EnumVerse]
+public enum PackagedStatus
+{
+    Pending,
+    [EnumVerseName("in-progress")]
+    Active
+}
+
+[EnumVerse]
+public enum PackagedLegacyState : sbyte
+{
+    Ready,
+
+    [Obsolete("Use Ready", true)]
+    Legacy = -128
+}
+
+[Flags, EnumVerse]
+public enum PackagedAccess
+{
+    Read = 1,
+    Execute = 4
+}
+
 EOF
 
 cp "$scratch/Program.cs" "$scratch/OriginalProgram.txt"
@@ -237,11 +377,16 @@ dotnet run --project "$scratch/Consumer.csproj" --no-restore -c Release -f net8.
 dotnet run --project "$scratch/Consumer.csproj" --no-restore -c Release -f net11.0
 
 # Verify the installed documentation and execute every complete example program.
-for package_name in UtilityVerse UtilityVerse.Shared UtilityVerse.ASPNET UtilityVerse.Copy; do
+for package_name in UtilityVerse UtilityVerse.Shared UtilityVerse.ASPNET UtilityVerse.Copy UtilityVerse.Enum; do
     example_document="$scratch/$package_name.examples.md"
+    package_source="$root/src/$package_name"
+
+    if [ "$package_name" = "UtilityVerse.Enum" ]; then
+        package_source="$root/src/Enum/$package_name"
+    fi
 
     if [ "$package_name" = "UtilityVerse.Shared" ]; then
-        cp "$root/src/$package_name/examples.md" "$example_document"
+        cp "$package_source/examples.md" "$example_document"
     else
         package_archive=""
 
@@ -250,12 +395,20 @@ for package_name in UtilityVerse UtilityVerse.Shared UtilityVerse.ASPNET Utility
         done
 
         unzip -p "$package_archive" examples.md > "$example_document"
-        cmp "$root/src/$package_name/examples.md" "$example_document"
+        cmp "$package_source/examples.md" "$example_document"
 
         if ! unzip -Z1 "$package_archive" | grep -E "^lib/[^/]+/$package_name\.xml$" > /dev/null; then
             echo "Missing XML method documentation in $package_name."
             exit 1
         fi
+    fi
+
+    if [ "$package_name" = "UtilityVerse.Enum" ]; then
+        # Compile all public Enum snippets against the installed package.
+        for document in README.md nuget.md; do
+            printf '\n' >> "$example_document"
+            unzip -p "$package_archive" "$document" >> "$example_document"
+        done
     fi
 
     example_count="$(awk -v destination="$scratch" '
@@ -290,10 +443,123 @@ for package_name in UtilityVerse UtilityVerse.Shared UtilityVerse.ASPNET Utility
 
 done
 
+# Compile the installed Enum package against its oldest standard contract and older runtimes.
+mkdir -p "$scratch/enum-compatibility"
+cat > "$scratch/enum-compatibility/EnumCompatibility.csproj" <<'EOF'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net461;net6.0;net8.0;net11.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UtilityVerse.Enum" Version="0.1.0" />
+  </ItemGroup>
+</Project>
+EOF
+cat > "$scratch/enum-compatibility/Enums.cs" <<'EOF'
+using System;
+using UtilityVerse.Enum;
+
+namespace Compatibility
+{
+    [Flags, EnumVerse]
+    public enum Bits : long
+    {
+        None = 0,
+        Low = 1,
+        High = long.MinValue
+    }
+
+    [EnumVerse]
+    public enum State
+    {
+        Pending,
+        [EnumVerseName("in-progress")]
+        Active
+    }
+
+    public class CalendarDto
+    {
+        [EnumVerse(Alias = "CompatibilityWeekday")]
+        public DayOfWeek? Day { get; set; }
+    }
+
+    public static class Consumer
+    {
+        public static string Format(Bits value) => value.ToStr();
+
+        public static string? FormatNullable(Bits? value) => value.ToStr();
+
+        public static bool TryFormatNullable(Bits? value, out string text) => value.TryToStr(out text);
+
+        public static Bits Parse(string text) => text.ToBits();
+
+        public static bool TryParse(string text, out State state) => text.TryToState(out state, true);
+
+        public static int Count => StateEnumVerseExtensions.ToList().Count;
+
+#if !ENUMVERSE_LEGACY_COMPILER
+        public static int StaticCount => State.ToList().Count;
+
+        public static string FirstName => State.ToNamesList()[0];
+
+        public static State FirstValue => State.ToValuesList()[0];
+#endif
+
+        public static DayOfWeek ParseWeekday(string text) => text.ToCompatibilityWeekday();
+    }
+}
+EOF
+dotnet restore "$scratch/enum-compatibility/EnumCompatibility.csproj" --configfile "$scratch/NuGet.Config" --packages "$scratch/cache"
+dotnet build "$scratch/enum-compatibility/EnumCompatibility.csproj" --no-restore -c Release
+dotnet build "$scratch/enum-compatibility/EnumCompatibility.csproj" --no-restore -c Release \
+    -p:LangVersion=12.0 -p:DefineConstants=ENUMVERSE_LEGACY_COMPILER
+
 # Diagnostic fixtures are compiled alongside the original consumer smoke test.
 cp "$scratch/OriginalProgram.txt" "$scratch/Program.cs"
 cat > "$scratch/Diagnostics.cs" <<'EOF'
 using UtilityVerse.Copy;
+using UtilityVerse.Enum;
+
+[EnumVerse]
+public enum DuplicateNames
+{
+    [EnumVerseName("same")]
+    A,
+    [EnumVerseName("same")]
+    B
+}
+
+[EnumVerse]
+public enum CollisionModel
+{
+    A
+}
+
+public class CollisionModelEnumVerseExtensions
+{
+}
+
+public class DuplicateCalendarDto
+{
+    [EnumVerse]
+    public DayOfWeek Day { get; set; }
+}
+
+public class InvalidPropertyRegistration
+{
+    [EnumVerse]
+    public string Value { get; set; } = "";
+}
+
+public class InvalidEnumNameTarget
+{
+    [EnumVerseName("active")]
+    public PackagedStatus Status;
+}
 
 [DeepCopy]
 public class AttributeModel { }
@@ -330,7 +596,11 @@ for expected in \
     "error UV001: Add 'partial' to the declaration of 'MarkerModel' to generate DeepCopy()" \
     "error UV002: Member 'Children' on 'ParentModel' needs deep-copy support for 'Unconfigured'" \
     "error UV004: Cannot generate a safe copy for 'FileLocalModel'" \
-    "warning UV005:"; do
+    "warning UV005:" \
+    "error UVE001:" \
+    "error UVE002:" \
+    "error UVE003:" \
+    "error UVE004:"; do
     if [[ "$diagnostic_output" != *"$expected"* ]]; then
         printf 'Missing diagnostic %s\n%s\n' "$expected" "$diagnostic_output"
         exit 1
@@ -339,7 +609,7 @@ done
 
 test -s "$sarif"
 sarif_content="$(< "$sarif")"
-for rule in uv001 uv002 uv004 uv005; do
+for rule in uv001 uv002 uv004 uv005 uve001 uve002 uve003 uve004; do
     if [[ "$sarif_content" != *"README.md#$rule"* ]]; then
         printf 'Missing help link for %s in the compiler SARIF log\n' "$rule"
         exit 1

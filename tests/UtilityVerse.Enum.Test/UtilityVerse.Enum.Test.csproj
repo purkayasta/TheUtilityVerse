@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Enum/UtilityVerse.Enum/UtilityVerse.Enum.csproj" />
+        <ProjectReference Include="../../src/Enum/UtilityVerse.Enum.Generator/UtilityVerse.Enum.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+</Project>

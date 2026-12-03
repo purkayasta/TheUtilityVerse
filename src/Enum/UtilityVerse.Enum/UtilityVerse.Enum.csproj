@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <Version>0.1.0</Version>
+        <PackageId>UtilityVerse.Enum</PackageId>
+        <Description>Enum to string conversion using source generation.</Description>
+        <PackageTags>enum;sourcegenerator;roslyn;conversion;csharp</PackageTags>
+        <Title>EnumVerse</Title>
+        <PackageProjectUrl>https://github.com/purkayasta/TheUtilityVerse</PackageProjectUrl>
+        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+        <IsPackable>true</IsPackable>
+        <PackageIcon>enum.png</PackageIcon>
+        <PackageReadmeFile>nuget.md</PackageReadmeFile>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <IncludeBuildOutput>true</IncludeBuildOutput>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeEnumGenerator</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../UtilityVerse.Enum.Generator/UtilityVerse.Enum.Generator.csproj"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <None Include="Assets/enum.png" Pack="true" PackagePath="/" />
+        <None Include="../../../LICENSE.txt" Link="LICENSE.txt" Pack="true" PackagePath="/" />
+        <None Update="nuget.md" Pack="true" PackagePath="/" />
+        <None Update="README.md" Pack="true" PackagePath="/" />
+        <None Include="examples.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+    <Target Name="IncludeEnumGenerator" DependsOnTargets="ResolveProjectReferences">
+        <MSBuild Projects="../UtilityVerse.Enum.Generator/UtilityVerse.Enum.Generator.csproj"
+                 Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+            <Output TaskParameter="TargetOutputs" ItemName="_EnumGeneratorAssembly" />
+        </MSBuild>
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="@(_EnumGeneratorAssembly)" PackagePath="analyzers/dotnet/cs" />
+        </ItemGroup>
+    </Target>
+</Project>
