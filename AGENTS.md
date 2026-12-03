@@ -7,7 +7,7 @@ change, and maintain one authoritative copy of each rule.
 
 ## Project map and required context
 
-`UtilityVerse.slnx` groups three published C# utility packages and their repository
+`UtilityVerse.slnx` groups four published C# utility packages and their repository
 support projects:
 
 | Path | Package or purpose | Targets | Context |
@@ -16,9 +16,14 @@ support projects:
 | `src/UtilityVerse.ASPNET/` | ASP.NET Core helpers using `Microsoft.AspNetCore.Http*` 2.3.x | Same multi-target list as core | Core architecture below |
 | `src/UtilityVerse.Shared/` | Repository support for `UtilityVerseResult<T>` and `UtilityVerseException`; referenced by core and bundled inside its package, never published separately | netstandard2.1 | Core error convention below |
 | `src/UtilityVerse.Copy/` | Roslyn incremental copy generator, analyzer, and runtime support; package artwork in `Assets/` | netstandard2.0 | [Copy instructions](src/UtilityVerse.Copy/AGENTS.md) |
+| `src/Enum/UtilityVerse.Enum/` | Published Enum package and runtime attributes, without compiler dependencies | netstandard2.0 | [Enum instructions](src/Enum/UtilityVerse.Enum/AGENTS.md) |
+| `src/Enum/UtilityVerse.Enum.Generator/` | Nonpackable incremental enum generator bundled only as an analyzer in Enum | netstandard2.0 | [Enum instructions](src/Enum/UtilityVerse.Enum/AGENTS.md) |
+| `tests/UtilityVerse.Enum.UnitTest/` | In-memory enum generator and runtime tests | net11.0 | [Enum instructions](src/Enum/UtilityVerse.Enum/AGENTS.md) |
+| `tests/UtilityVerse.Enum.Test/` | Runnable enum conversion sample | net11.0 | [Enum instructions](src/Enum/UtilityVerse.Enum/AGENTS.md) |
 | `tests/UtilityVerse.UnitTest/` | Core helper tests | net11.0 | Testing guidelines below |
 | `tests/UtilityVerse.Copy.UnitTest/` | In-memory generator/analyzer compilation and runtime tests | net11.0 | [Copy instructions](src/UtilityVerse.Copy/AGENTS.md) |
 | `tests/UtilityVerse.Copy.Test/` | Console sample consuming Copy as a real analyzer reference | net11.0 | [Copy instructions](src/UtilityVerse.Copy/AGENTS.md) |
+| `benchmarks/Enum/` | BenchmarkDotNet comparison of generated and runtime enum conversions; never packed | net11.0 | [Benchmark guide](benchmarks/Enum/README.md) |
 | `assets/` | Repository artwork | — | Preserve existing assets |
 | `scripts/` | Build and package verification automation | — | Build workflow below |
 
@@ -26,6 +31,9 @@ Before reviewing or changing the Copy generator, its tests, or its sample, read
 `src/UtilityVerse.Copy/AGENTS.md`. This is required even when working only under
 `tests/`, outside the nested source-directory instruction scope. Core helper error
 and documentation conventions do not override the Copy project's conventions.
+
+Before changing Enum generation, tests, or its sample, read
+`src/Enum/UtilityVerse.Enum/AGENTS.md`.
 
 ## Start with the owning source
 
@@ -36,6 +44,7 @@ limit context and verification to the change:
 |---|---|
 | Core helper or error behavior | Owning partial/extension, its tests, and `src/UtilityVerse/breaking-changes.md` |
 | Copy generator, analyzer, runtime, sample, or tests | `src/UtilityVerse.Copy/AGENTS.md`, then the relevant implementation and test family |
+| Enum generation, attributes, sample, or tests | `src/Enum/UtilityVerse.Enum/AGENTS.md`, then validation/emission and the relevant tests |
 | Package layout or Shared support types | Core and Shared project files plus `scripts/verify-packages.sh` |
 | CI or publishing | Relevant workflow, build/package scripts, and `CONTRIBUTING.md` |
 | Public documentation or README artwork | Package guides, runnable examples, and existing `assets/`; preserve linked heading anchors |
@@ -61,7 +70,7 @@ in `global.json`. Run commands from the repository root.
 CI in `.github/workflows/dotnet.yml` restores, builds, tests, and verifies Release
 packages on pushes to `development` and PRs to `master` or `development`.
 `.github/workflows/publish.yml` validates and publishes only UtilityVerse, Copy,
-and ASPNET after pushes to `master`, using NuGet Trusted Publishing and the
+ASPNET, and Enum after pushes to `master`, using NuGet Trusted Publishing and the
 `release` environment. See release rules below and account setup in `CONTRIBUTING.md`.
 
 ## Build configuration and compatibility
@@ -100,6 +109,10 @@ safe to remove.
 - Document public core members with XML `<summary>` comments. Core generates XML documentation, and source projects treat warnings as errors.
 - Helpers using the result convention return `UtilityVerseResult<T>`; prefer `.Failure(errorMessage)` and `.Success(value)` to avoid string-constructor ambiguity. Legacy constructors remain. Tests assert `.Result` and `.HasError`. Some APIs intentionally throw, including retry validation/final failures and malformed conversions; inspect the owning API, examples, and `src/UtilityVerse/breaking-changes.md` before changing that contract. This result convention does not apply to Copy.
 
+## Markdown
+
+Use plain Markdown; do not add HTML tags to Markdown documents.
+
 ## Mandatory Readability and Performance Rules
 
 These are hard requirements for every new or modified implementation, including generated C# and C# examples embedded in tests:
@@ -133,7 +146,7 @@ Choose checks that exercise the changed contract:
 
 ## Packaging and releases
 
-- Publish only `UtilityVerse`, `UtilityVerse.Copy`, and `UtilityVerse.ASPNET`.
+- Publish only `UtilityVerse`, `UtilityVerse.Copy`, `UtilityVerse.ASPNET`, and `UtilityVerse.Enum`.
   Shared stays a separate source project with `IsPackable=false`. Core references
   it privately and uses `IncludeSharedBuildOutput` to bundle its DLL and XML docs
   in every core `lib/<tfm>/` folder. Preserve Shared's assembly identity and public

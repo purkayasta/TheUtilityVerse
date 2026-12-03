@@ -32,12 +32,14 @@ For an individual formatting pass, use `dotnet format UtilityVerse.slnx --includ
 Package verification builds Release packages and exercises fresh consumers on
 .NET 8 and .NET 11. Copy changes must also follow the project's test-first workflow
 and keep diagnostics, supported-shape documentation, and runtime behavior aligned.
-[Copy instructions](src/UtilityVerse.Copy/AGENTS.md)
+[Copy instructions](src/UtilityVerse.Copy/AGENTS.md). Enum changes follow the
+[Enum instructions](src/Enum/UtilityVerse.Enum/AGENTS.md), including installed-consumer
+checks and diagnostic tracking.
 
 ## Publish to NuGet.org with Trusted Publishing
 
 The [`publish.yml`](.github/workflows/publish.yml) workflow automatically publishes
-unpublished versions of the three packages after a push to `master`, including a merged pull request.
+unpublished versions of the four packages after a push to `master`, including a merged pull request.
 It also supports manual retries. It runs Release validation, fails on known
 dependency vulnerabilities or unavailable audit data, and verifies fresh package
 consumers before obtaining a temporary credential with `NuGet/login@v1`.
@@ -68,9 +70,9 @@ Configure these account settings before the first publish:
    | Environment | `release` |
    | Package pattern | `UtilityVerse*` |
 
-   Allow new versions of the three existing packages. Shared is bundled inside
+   Allow new versions of all four packages, including the initial UtilityVerse.Enum release. Shared is bundled inside
    UtilityVerse and must not be published separately. The workflow uses explicit
-   filenames for the three packages rather than publishing the pattern.
+   filenames for the four packages rather than publishing the pattern.
 
 Before enabling the first publish, confirm the policy is configured and merge the
 reviewed workflow through `development` into `master`. That merge triggers
@@ -104,6 +106,7 @@ The current release files are:
 | UtilityVerse | 0.7.0 |
 | UtilityVerse.Copy | 0.6.0 |
 | UtilityVerse.ASPNET | 0.6.0 |
+| UtilityVerse.Enum | 0.1.0 |
 
 Shared's DLL and XML documentation are bundled inside UtilityVerse for every
 target framework. There is no separate Shared package or NuGet dependency.
@@ -118,6 +121,7 @@ printf '\n'
 dotnet nuget push artifacts/packages/UtilityVerse.0.7.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 dotnet nuget push artifacts/packages/UtilityVerse.Copy.0.6.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 dotnet nuget push artifacts/packages/UtilityVerse.ASPNET.0.6.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+dotnet nuget push artifacts/packages/UtilityVerse.Enum.0.1.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 unset NUGET_API_KEY
 ```
 

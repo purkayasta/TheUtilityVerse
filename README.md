@@ -1,40 +1,32 @@
-<p align="center">
-  <img src="assets/readme-banner.svg" alt="UtilityVerse. Less boilerplate. More building. Three focused C# packages for utilities, object copies, and HTTP." width="100%">
-</p>
+![UtilityVerse — less boilerplate, more building](assets/readme-banner.svg)
 
-<p align="center">
-  <a href="https://github.com/purkayasta/TheUtilityVerse/actions/workflows/dotnet.yml"><img src="https://img.shields.io/github/actions/workflow/status/purkayasta/TheUtilityVerse/dotnet.yml?branch=development&amp;style=flat-square&amp;label=build&amp;color=527346" alt="Development build status"></a>
-  <a href="https://www.nuget.org/packages/UtilityVerse/"><img src="https://img.shields.io/nuget/v/UtilityVerse?style=flat-square&amp;logo=nuget&amp;label=UtilityVerse&amp;color=527346" alt="UtilityVerse on NuGet"></a>
-  <a href="https://www.nuget.org/packages/UtilityVerse.Copy/"><img src="https://img.shields.io/nuget/v/UtilityVerse.Copy?style=flat-square&amp;logo=nuget&amp;label=Copy&amp;color=a0653b" alt="UtilityVerse.Copy on NuGet"></a>
-  <a href="https://www.nuget.org/packages/UtilityVerse.ASPNET/"><img src="https://img.shields.io/nuget/v/UtilityVerse.ASPNET?style=flat-square&amp;logo=nuget&amp;label=ASPNET&amp;color=587263" alt="UtilityVerse.ASPNET on NuGet"></a>
-</p>
+[![Development build status](https://img.shields.io/github/actions/workflow/status/purkayasta/TheUtilityVerse/dotnet.yml?branch=development&style=flat-square&label=build&color=527346)](https://github.com/purkayasta/TheUtilityVerse/actions/workflows/dotnet.yml)
+[![UtilityVerse on NuGet](https://img.shields.io/nuget/v/UtilityVerse?style=flat-square&logo=nuget&label=UtilityVerse&color=527346)](https://www.nuget.org/packages/UtilityVerse/)
+[![UtilityVerse.Copy on NuGet](https://img.shields.io/nuget/v/UtilityVerse.Copy?style=flat-square&logo=nuget&label=Copy&color=a0653b)](https://www.nuget.org/packages/UtilityVerse.Copy/)
+[![UtilityVerse.Enum on NuGet](https://img.shields.io/nuget/v/UtilityVerse.Enum?style=flat-square&logo=nuget&label=Enum&color=2563eb)](https://www.nuget.org/packages/UtilityVerse.Enum/)
+[![UtilityVerse.ASPNET on NuGet](https://img.shields.io/nuget/v/UtilityVerse.ASPNET?style=flat-square&logo=nuget&label=ASPNET&color=587263)](https://www.nuget.org/packages/UtilityVerse.ASPNET/)
 
-<p align="center">
-  Everyday helpers. Copies that understand your object graph. HTTP helpers for tests.<br>
-  Install the package you need, then get back to your application.
-</p>
+Everyday helpers. Copies that understand your object graph. HTTP helpers for tests.
+Typed enum conversions. Install the package you need, then get back to your application.
 
-<p align="center">
-  <a href="#packages">Pick a package</a> ·
-  <a href="#object-copying">See it work</a> ·
-  <a href="#runnable-examples">Explore the examples</a> ·
-  <a href="#build-and-contribute">Contribute</a>
-</p>
+[Pick a package](#packages) · [See it work](#object-copying) ·
+[Explore the examples](#runnable-examples) · [Contribute](#build-and-contribute)
 
 ---
 
 ## Packages
 
-### Three tools. Three jobs.
+### Four packages. Four jobs.
 
 | Package | Reach for it when… | Install |
 | :--- | :--- | :--- |
 | **[UtilityVerse](src/UtilityVerse/nuget.md)** | You need extensions, retries, pagination, encoding, or conversions. | `dotnet add package UtilityVerse` |
 | **[UtilityVerse.Copy](src/UtilityVerse.Copy/README.md)** | Your partial C# models need generated deep or shallow copies. | `dotnet add package UtilityVerse.Copy` |
 | **[UtilityVerse.ASPNET](src/UtilityVerse.ASPNET/nuget.md)** | You need HTTP request helpers for ASP.NET Core tests. | `dotnet add package UtilityVerse.ASPNET` |
+| **[UtilityVerse.Enum](src/Enum/UtilityVerse.Enum/README.md)** | You need generated typed enum/string conversions and declared member lists. | `dotnet add package UtilityVerse.Enum` |
 
 **Compatibility:** Core and ASPNET ship .NET Standard 2.1 and .NET 6 / 8 / 9 / 10 / 11
-assemblies. Copy targets .NET Standard 2.0 for compiler-host compatibility;
+assemblies. Copy and Enum target .NET Standard 2.0 for compiler-host compatibility;
 individual copy features have consumer-framework requirements documented in the
 [Copy guide](src/UtilityVerse.Copy/README.md).
 
@@ -85,6 +77,51 @@ type constraints. Queues keep FIFO order; stacks keep LIFO order.
 
 **[Explore supported models, copy policies, and diagnostics →](src/UtilityVerse.Copy/README.md)**
 
+## 🧭 EnumVerse
+
+### Typed enums. Consistent names.
+
+Use `[EnumVerse]` to generate enum/string conversions, nullable formatting, custom
+names, flags parsing, and member-list methods. You can also place `[EnumVerse]` on one enum-valued DTO
+property to register a type from another package. Register each enum type once per
+assembly; nullable enum properties register the same underlying type. Install
+**[UtilityVerse.Enum on NuGet](https://www.nuget.org/packages/UtilityVerse.Enum/)**.
+
+```csharp
+using System;
+using UtilityVerse.Enum;
+
+var status = "in-progress".ToOrderStatus();
+Console.WriteLine(status.ToStr()); // in-progress
+Console.WriteLine(OrderStatus.ToList().Count); // 2 value/name entries
+Console.WriteLine(OrderStatus.ToNamesList()[1]); // in-progress
+Console.WriteLine(OrderStatus.ToValuesList()[1]); // Active
+
+[EnumVerse]
+public enum OrderStatus
+{
+    Pending,
+
+    [EnumVerseName("in-progress")]
+    Active
+}
+```
+
+The enum-qualified list methods need C# 14+, even when targeting an older .NET
+runtime. Set `LangVersion` to `14.0` in the consuming project when needed. With an
+older compiler, call the same methods on `OrderStatusEnumVerseExtensions` instead.
+Each call returns a cached read-only list; all generated methods live in that one
+class and generated file.
+
+When enums from different namespaces or packages share a name, register them with
+distinct `Alias` values, such as `[EnumVerse(Alias = "SalesStatus")]`, to generate
+`SalesStatusEnumVerseExtensions`; parsing remains `ToStatus()` and `TryToStatus()`.
+Use class-qualified parsing calls when namespaces expose the same enum name. See the
+[same-named external enum example](src/Enum/UtilityVerse.Enum/examples.md#23-alias-for-same-named-enums-from-different-assemblies).
+
+**[EnumVerse guide →](src/Enum/UtilityVerse.Enum/README.md)** ·
+[Complete examples](src/Enum/UtilityVerse.Enum/examples.md)
+
 ## Everyday helpers
 
 ### Keep the small things small.
@@ -115,9 +152,12 @@ XML documentation ships beside its assemblies for IDEs and coding tools.
 Package verification compiles and runs those examples against freshly installed
 packages on .NET 8 and .NET 11.
 
-| Everyday work | Object graphs | HTTP tests |
-| :--- | :--- | :--- |
-| [Strings, collections, dates, JSON, retries, and pagination](src/UtilityVerse/examples.md) | [Copy modes, cycles, containers, policies, and depth](src/UtilityVerse.Copy/examples.md) | [Build HTTP requests for tests](src/UtilityVerse.ASPNET/examples.md) |
+| Everyday work | Object graphs | HTTP tests | Enum conversions |
+| :--- | :--- | :--- | :--- |
+| [Strings, collections, dates, JSON, retries, and pagination](src/UtilityVerse/examples.md) | [Copy modes, cycles, containers, policies, and depth](src/UtilityVerse.Copy/examples.md) | [Build HTTP requests for tests](src/UtilityVerse.ASPNET/examples.md) | [Names, aliases, flags, failures, and member lists](src/Enum/UtilityVerse.Enum/examples.md) |
+
+[Enum benchmark measurements on .NET 11](benchmarks/Enum/README.md) compare generated
+conversions with the standard runtime APIs, including time and allocations.
 
 Working on result types? See the [Shared repository examples](src/UtilityVerse.Shared/examples.md).
 
@@ -134,7 +174,7 @@ bash scripts/verify-packages.sh
 
 The build script cleans outputs, formats changed C# files, restores, builds, and
 tests. On Windows, use `scripts/build.ps1`. Package verification checks Release
-packages, fresh consumers, bundled Shared assemblies, examples, and Copy diagnostics.
+packages, fresh consumers, bundled Shared assemblies, examples, package artwork, and Copy/Enum diagnostics.
 
 Discuss a contribution in an issue, branch from `development`, and target your PR
 at `development`. Publishing runs from `master` through NuGet Trusted Publishing;
@@ -144,4 +184,4 @@ only new package versions are uploaded.
 
 ---
 
-<p align="center"><sub>UtilityVerse · Less boilerplate. More building.</sub></p>
+UtilityVerse · Less boilerplate. More building.

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Basic.Reference.Assemblies.Net100" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+        <PackageReference Include="xunit.v3" />
+        <Using Include="Xunit" />
+        <ProjectReference Include="../../src/Enum/UtilityVerse.Enum/UtilityVerse.Enum.csproj" />
+        <ProjectReference Include="../../src/Enum/UtilityVerse.Enum.Generator/UtilityVerse.Enum.Generator.csproj" OutputItemType="" />
+    </ItemGroup>
+</Project>
